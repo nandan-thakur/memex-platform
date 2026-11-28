@@ -1,0 +1,1 @@
+import{_ as t,o as d,c as a,a2 as r}from"./chunks/framework.CNhMJUZY.js";const m=JSON.parse('{"title":"API reference","description":"","frontmatter":{},"headers":[],"relativePath":"api.md","filePath":"api.md"}'),o={name:"api.md"};function c(i,e,s,n,h,l){return d(),a("div",null,[...e[0]||(e[0]=[r("",14)])])}const p=t(o,[["render",c]]);export{m as __pageData,p as default};
