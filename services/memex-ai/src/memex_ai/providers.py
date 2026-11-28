@@ -141,19 +141,35 @@ class DevChat:
 
     async def stream_answer(self, question: str, chunks: list[dict]) -> AsyncIterator[str]:
         q_terms = set(tokenize(question))
-        candidates: list[tuple[float, int, str]] = []
+        # idf-style weighting: a match on a rare query term (the actual topic)
+        # beats matches on common words ("the", "was"), and position breaks ties.
+        all_sentences = [s for c in chunks for s in _sentences(c["text"])]
+        df: dict[str, int] = {}
+        for s in all_sentences:
+            for w in set(tokenize(s)):
+                df[w] = df.get(w, 0) + 1
+        weight = {t: 1.0 / df.get(t, 1) for t in q_terms}
+        candidates: list[tuple[float, int, int, str]] = []
         for i, chunk in enumerate(chunks):
-            for s in _sentences(chunk["text"]):
-                overlap = len(q_terms & set(tokenize(s)))
-                if overlap:
-                    candidates.append((overlap / max(len(q_terms), 1), i, s))
+            for position, s in enumerate(_sentences(chunk["text"])):
+                score = sum(weight[t] for t in q_terms & set(tokenize(s)))
+                if score > 0:
+                    candidates.append((score, -position, i, s))
         candidates.sort(reverse=True)
-        picked = candidates[:4]
+        picked: list[tuple[int, str]] = []
+        seen: set[str] = set()
+        for _, _, i, sentence in candidates:
+            key = sentence.lower().strip()
+            if key not in seen:
+                seen.add(key)
+                picked.append((i, sentence))
+            if len(picked) == 4:
+                break
         if not picked:
             yield "[dev-extractive] I could not find anything about that in the indexed documents."
             return
         yield "[dev-extractive answer] "
-        for _, i, sentence in picked:
+        for i, sentence in picked:
             yield f"{sentence} [{i + 1}] "
 
 
