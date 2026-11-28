@@ -1,0 +1,15 @@
+# Real datastore for the whole stack. UI/services join in Phase 7.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: memex
+      POSTGRES_PASSWORD: memex
+      POSTGRES_DB: memex
+    ports:
+      - "5432:5432"
+    volumes:
+      - memex-pgdata:/var/lib/postgresql/data
+
+volumes:
+  memex-pgdata:
