@@ -4,6 +4,40 @@ Monorepo for **Memex**, a knowledge and documentation hub for engineering teams.
 
 **Documentation:** https://nandan-thakur.github.io/memex-platform/ (source in [`docs/`](docs/index.md): architecture, running it, every module, API, Docker, decisions). Coding agents: see [AGENTS.md](AGENTS.md). The docs site is VitePress (`docs/`): `cd docs && npm install && npm run dev`; publish with `docs/deploy.sh` (builds and pushes the `gh-pages` branch, no GitHub Actions).
 
+## Screenshots
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/home-dark.png">
+  <img alt="Document catalogue" src="docs/public/screenshots/home-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/history-dark.png">
+  <img alt="Version history" src="docs/public/screenshots/history-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/search-hybrid-dark.png">
+  <img alt="Hybrid search" src="docs/public/screenshots/search-hybrid-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/ai-ask-dark.png">
+  <img alt="Ask across your documents" src="docs/public/screenshots/ai-ask-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/admin-dashboard-dark.png">
+  <img alt="Admin dashboard" src="docs/public/screenshots/admin-dashboard-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/admin-users-dark.png">
+  <img alt="Admin users" src="docs/public/screenshots/admin-users-light.png">
+</picture>
+
+More in the [docs site](https://nandan-thakur.github.io/memex-platform/screenshots).
+
 ## Layout
 
 ```

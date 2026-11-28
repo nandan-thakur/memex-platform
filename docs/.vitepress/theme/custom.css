@@ -72,3 +72,30 @@
 .VPHero .text { letter-spacing: -0.03em; font-weight: 650; }
 .VPButton.brand { border-radius: 999px; }
 .VPButton.alt { border-radius: 999px; }
+
+/* Theme-aware screenshots: each image pair holds a -light and a -dark file. */
+.vp-doc img[src$='-dark.png'] { display: none; }
+.dark .vp-doc img[src$='-light.png'] { display: none; }
+.dark .vp-doc img[src$='-dark.png'] { display: block; }
+.vp-doc img[src$='-light.png'], .vp-doc img[src$='-dark.png'] {
+  border: 1px solid var(--vp-c-divider); border-radius: 12px; margin: 12px 0 28px;
+}
+
+/* Diagrams: inline SVG coloured from the theme variables so they work in light and dark. */
+.diagram { margin: 20px 0 28px; overflow-x: auto; }
+.diagram svg { width: 100%; min-width: 640px; height: auto; display: block; }
+.diagram .box { fill: var(--vp-c-bg-soft); stroke: var(--vp-c-divider); stroke-width: 1.2; }
+.diagram .accent { fill: var(--vp-c-text-1); stroke: var(--vp-c-text-1); }
+.diagram .accent + .t1, .diagram .accent + .t1 + .t2 { fill: var(--vp-c-bg); }
+.diagram .store { fill: transparent; stroke: var(--vp-c-text-3); stroke-dasharray: 4 3; stroke-width: 1.2; }
+.diagram .t1 { fill: var(--vp-c-text-1); font: 600 14px var(--vp-font-family-base); }
+.diagram .t2 { fill: var(--vp-c-text-2); font: 12px var(--vp-font-family-base); }
+.diagram .t3 { fill: var(--vp-c-text-2); font: 12px var(--vp-font-family-base); }
+.diagram .cap { fill: var(--vp-c-text-3); font: 600 11px var(--vp-font-family-base); letter-spacing: .08em; }
+.diagram .line, .diagram .life { stroke: var(--vp-c-text-3); stroke-width: 1.4; fill: none; }
+.diagram .life { stroke-dasharray: 3 4; stroke-width: 1; }
+.diagram .dash { stroke-dasharray: 5 4; }
+.diagram .arrowhead { fill: var(--vp-c-text-3); }
+
+.VPContent .vp-doc table { display: block; overflow-x: auto; max-width: 100%; }
+.VPHome .vp-doc, .VPHome .container { max-width: 100%; }

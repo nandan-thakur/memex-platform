@@ -23,6 +23,7 @@ export default defineConfig({
         items: [
           { text: 'Overview', link: '/overview' },
           { text: 'Architecture', link: '/architecture' },
+          { text: 'Screenshots', link: '/screenshots' },
         ],
       },
       {
