@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import com.memex.common.analytics.AnalyticsClient;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -35,13 +36,16 @@ public class AuthController {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final long refreshTtlDays;
+    private final AnalyticsClient analytics;
 
     public AuthController(
             UserRepository users,
             RefreshTokenRepository refreshTokens,
             JwtService jwtService,
             PasswordEncoder passwordEncoder,
-            @Value("${memex.jwt.refresh-ttl-days}") long refreshTtlDays) {
+            @Value("${memex.jwt.refresh-ttl-days}") long refreshTtlDays,
+            AnalyticsClient analytics) {
+        this.analytics = analytics;
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.jwtService = jwtService;
@@ -67,6 +71,7 @@ public class AuthController {
         // First user becomes ADMIN so the instance can be managed; everyone after is an EDITOR.
         Role role = users.count() == 0 ? Role.ADMIN : Role.EDITOR;
         User user = users.save(new User(email, request.displayName(), passwordEncoder.encode(request.password()), role));
+        analytics.emit("SIGNUP", user.getId().toString(), Map.of("role", role.name()));
         return ResponseEntity.status(HttpStatus.CREATED).body(issueTokens(user, response));
     }
 
@@ -77,6 +82,10 @@ public class AuthController {
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid credentials");
         }
+        requireEnabled(user);
+        user.markLogin();
+        users.save(user);
+        analytics.emit("LOGIN", user.getId().toString(), Map.of());
         return issueTokens(user, response);
     }
 
@@ -105,6 +114,7 @@ public class AuthController {
         refreshTokens.save(stored);
         User user = users.findById(stored.getUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "user gone"));
+        requireEnabled(user);
         return issueTokens(user, response);
     }
 
@@ -140,6 +150,12 @@ public class AuthController {
     @PreAuthorize("hasRole('ADMIN')")
     public Map<String, String> adminPing() {
         return Map.of("status", "admin ok");
+    }
+
+    private static void requireEnabled(User user) {
+        if (user.isDisabled()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "account disabled");
+        }
     }
 
     private AuthResponse issueTokens(User user, HttpServletResponse response) {

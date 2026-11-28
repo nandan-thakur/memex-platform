@@ -35,6 +35,12 @@ public class User {
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
+    /** Disabled accounts cannot sign in or refresh. Set by an admin via user-management-service. */
+    @Column(nullable = false, columnDefinition = "boolean default false not null")
+    private boolean disabled = false;
+
+    private Instant lastLoginAt;
+
     protected User() {}
 
     public User(String email, String displayName, String passwordHash, Role role) {
@@ -52,4 +58,10 @@ public class User {
 
     /** Admin-controlled; signup always creates VIEWER/EDITOR, never ADMIN. */
     public void setRole(Role role) { this.role = role; }
+
+    public Instant getCreatedAt() { return createdAt; }
+    public boolean isDisabled() { return disabled; }
+    public void setDisabled(boolean disabled) { this.disabled = disabled; }
+    public Instant getLastLoginAt() { return lastLoginAt; }
+    public void markLogin() { this.lastLoginAt = Instant.now(); }
 }
