@@ -3,6 +3,8 @@
 # then: docker compose -f memex-api/docker-compose.yml up --build
 #
 # Notes:
+# - Secrets and API keys come from .env (copy .env.example to .env); .env is
+#   git-ignored so real keys never land in source control.
 # - Both Java services share one Postgres database (their table names do not
 #   overlap); split into two databases if you ever add Flyway.
 # - search-service uses its embedded Lucene index here. The optional
@@ -88,6 +90,12 @@ services:
       MEMEX_VERSION_SERVICE_URL: http://version-service:8083
       MEMEX_DB_PATH: /app/data/memex-ai.db
       MEMEX_CORS_ORIGINS: http://localhost
+      # AI providers default to the key-free "dev" provider. Set real ones in .env:
+      #   MEMEX_EMBEDDING_PROVIDER=gemini and MEMEX_CHAT_PROVIDER=gemini (or groq)
+      MEMEX_EMBEDDING_PROVIDER: ${MEMEX_EMBEDDING_PROVIDER:-dev}
+      MEMEX_CHAT_PROVIDER: ${MEMEX_CHAT_PROVIDER:-dev}
+      MEMEX_GEMINI_API_KEY: ${MEMEX_GEMINI_API_KEY:-}
+      MEMEX_GROQ_API_KEY: ${MEMEX_GROQ_API_KEY:-}
     volumes:
       - aidata:/app/data
     ports:
@@ -133,3 +141,4 @@ volumes:
   searchdata:
   aidata:
   osdata:
+
