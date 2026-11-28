@@ -80,15 +80,22 @@ class OllamaEmbedder:
             return out
 
 
-class OpenAIEmbedder:
-    name = "openai"
+class OpenAICompatibleEmbedder:
+    """Works against any OpenAI-compatible /embeddings endpoint (OpenAI,
+    Gemini's compat layer)."""
+
+    def __init__(self, name: str, base_url: str, api_key: str, model: str) -> None:
+        self.name = name
+        self.base_url = base_url
+        self.api_key = api_key
+        self.model = model
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
-        async with httpx.AsyncClient(base_url="https://api.openai.com/v1", timeout=60) as client:
+        async with httpx.AsyncClient(base_url=self.base_url, timeout=60) as client:
             res = await client.post(
                 "/embeddings",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                json={"model": settings.openai_embed_model, "input": texts},
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={"model": self.model, "input": texts},
             )
             res.raise_for_status()
             return [row["embedding"] for row in res.json()["data"]]
@@ -214,8 +221,15 @@ class OllamaChat:
             return res.json()["response"]
 
 
-class OpenAIChat:
-    name = "openai"
+class OpenAICompatibleChat:
+    """Works against any OpenAI-compatible /chat/completions endpoint
+    (OpenAI, Groq, Gemini's compat layer)."""
+
+    def __init__(self, name: str, base_url: str, api_key: str, model: str) -> None:
+        self.name = name
+        self.base_url = base_url
+        self.api_key = api_key
+        self.model = model
 
     async def summarize(self, title: str, content: str) -> str:
         return await self._complete(f"Summarize this document in 3 sentences.\nTitle: {title}\n\n{content[:6000]}")
@@ -234,10 +248,10 @@ class OpenAIChat:
             {"role": "system", "content": "Answer using only the provided sources, citing them as [1], [2], ..."},
             {"role": "user", "content": f"SOURCES:\n{context}\n\nQUESTION: {question}"},
         ]
-        async with httpx.AsyncClient(base_url="https://api.openai.com/v1", timeout=120) as client:
+        async with httpx.AsyncClient(base_url=self.base_url, timeout=120) as client:
             async with client.stream("POST", "/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                json={"model": settings.openai_chat_model, "messages": messages, "stream": True},
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={"model": self.model, "messages": messages, "stream": True},
             ) as res:
                 res.raise_for_status()
                 async for line in res.aiter_lines():
@@ -247,22 +261,38 @@ class OpenAIChat:
                             yield delta["content"]
 
     async def _complete(self, prompt: str) -> str:
-        async with httpx.AsyncClient(base_url="https://api.openai.com/v1", timeout=120) as client:
+        async with httpx.AsyncClient(base_url=self.base_url, timeout=120) as client:
             res = await client.post("/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                json={"model": settings.openai_chat_model, "messages": [{"role": "user", "content": prompt}]},
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={"model": self.model, "messages": [{"role": "user", "content": prompt}]},
             )
             res.raise_for_status()
             return res.json()["choices"][0]["message"]["content"]
 
 
 def get_embedder() -> EmbeddingProvider:
-    return {"dev": HashEmbedder, "ollama": OllamaEmbedder, "openai": OpenAIEmbedder}[
-        settings.embedding_provider
-    ]()
+    """embedding_provider: dev | ollama | openai | gemini (Groq has no embeddings API)."""
+    factories = {
+        "dev": lambda: HashEmbedder(),
+        "ollama": lambda: OllamaEmbedder(),
+        "openai": lambda: OpenAICompatibleEmbedder(
+            "openai", "https://api.openai.com/v1", settings.openai_api_key, settings.openai_embed_model),
+        "gemini": lambda: OpenAICompatibleEmbedder(
+            "gemini", settings.gemini_base_url, settings.gemini_api_key, settings.gemini_embed_model),
+    }
+    return factories[settings.embedding_provider]()
 
 
 def get_chat() -> ChatProvider:
-    return {"dev": DevChat, "ollama": OllamaChat, "openai": OpenAIChat}[
-        settings.chat_provider
-    ]()
+    """chat_provider: dev | ollama | openai | gemini | groq."""
+    factories = {
+        "dev": lambda: DevChat(),
+        "ollama": lambda: OllamaChat(),
+        "openai": lambda: OpenAICompatibleChat(
+            "openai", "https://api.openai.com/v1", settings.openai_api_key, settings.openai_chat_model),
+        "gemini": lambda: OpenAICompatibleChat(
+            "gemini", settings.gemini_base_url, settings.gemini_api_key, settings.gemini_chat_model),
+        "groq": lambda: OpenAICompatibleChat(
+            "groq", settings.groq_base_url, settings.groq_api_key, settings.groq_chat_model),
+    }
+    return factories[settings.chat_provider]()

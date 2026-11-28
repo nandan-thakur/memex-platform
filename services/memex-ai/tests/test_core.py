@@ -164,3 +164,36 @@ def test_dev_chat_says_when_nothing_matches():
 def test_dev_chat_marks_itself():
     answer = _answer("cell", [{"text": "The cell is the basic unit of life."}])
     assert answer.startswith("[dev-extractive answer] ")
+
+
+# ------------------------------------------------------------------ provider registry
+
+def test_provider_factories_cover_every_option(monkeypatch):
+    from memex_ai import providers
+    from memex_ai.settings import settings as s
+
+    monkeypatch.setattr(s, "openai_api_key", "k")
+    monkeypatch.setattr(s, "gemini_api_key", "k")
+    monkeypatch.setattr(s, "groq_api_key", "k")
+
+    for name in ("dev", "ollama", "openai", "gemini"):
+        monkeypatch.setattr(s, "embedding_provider", name)
+        assert providers.get_embedder().name == ("dev-hash" if name == "dev" else name)
+    for name in ("dev", "ollama", "openai", "gemini", "groq"):
+        monkeypatch.setattr(s, "chat_provider", name)
+        assert providers.get_chat().name == ("dev-extractive" if name == "dev" else name)
+
+
+def test_free_tier_wiring_uses_the_right_endpoints(monkeypatch):
+    from memex_ai import providers
+    from memex_ai.settings import settings as s
+
+    monkeypatch.setattr(s, "chat_provider", "groq")
+    chat = providers.get_chat()
+    assert chat.base_url == s.groq_base_url
+    assert chat.model == s.groq_chat_model
+
+    monkeypatch.setattr(s, "embedding_provider", "gemini")
+    emb = providers.get_embedder()
+    assert emb.base_url == s.gemini_base_url
+    assert emb.model == s.gemini_embed_model
