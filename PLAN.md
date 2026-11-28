@@ -11,4 +11,3 @@
 - Search: OpenSearch indexing pipeline (transactional outbox) as the production swap for the embedded Lucene index
 - Optional: Nx remote cache, and `nx affected` in CI once the workflow is trusted
 - Stretch: auto-documentation agent watching API/code changes
-- Once happy with this repo, archive `memex-ui`, `memex-api`, `memex-ai`

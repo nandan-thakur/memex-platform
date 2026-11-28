@@ -1,8 +1,8 @@
 # memex-platform
 
-Monorepo for **Memex**, a knowledge and documentation hub for engineering teams. One [Nx](https://nx.dev) workspace holds the React UI, three Spring Boot services and the Python AI service. It was built from the former `memex-ui`, `memex-api` and `memex-ai` repos with their git history kept.
+Monorepo for **Memex**, a knowledge and documentation hub for engineering teams. One [Nx](https://nx.dev) workspace holds the React UI, three Spring Boot services and the Python AI service.
 
-Documentation: see the [`docs/`](docs/index.md) folder (index, architecture, modules, API, Docker, decisions).
+**Documentation:** https://nandan-thakur.github.io/memex-platform/ (source in [`docs/`](docs/index.md): architecture, running it, every module, API, Docker, decisions). Coding agents: see [AGENTS.md](AGENTS.md).
 
 ## Layout
 
@@ -18,7 +18,7 @@ services/version-service    Spring Boot: version history + diffs      :8083
 services/user-management-service  Spring Boot: admin user API (stateless)  :8085
 services/admin-dashboard-service  Spring Boot: analytics + dashboard data   :8084
 services/memex-ai           FastAPI: embeddings, RAG, summaries       :8090
-docs/legacy                 READMEs and plans from the three old repos
+docs/                       project documentation (published with GitHub Pages)
 docker-compose.yml          full demo stack (postgres + 6 services + AI + 3 UI containers)
 ```
 
@@ -63,7 +63,7 @@ docker compose up --build     # shell on http://localhost, remotes on :4201/:420
 - AI providers default to the key-free `dev` provider. See `.env.example` for Gemini/Groq.
 - All ports bind to loopback only. Use dummy data.
 
-Per-service detail: `docs/legacy/memex-api-README.md` and `services/memex-ai/README.md` (the AI service README still describes the standalone setup; paths are now relative to `services/memex-ai`).
+Per-service detail: the [docs](docs/index.md) and `services/memex-ai/README.md`.
 
 ## Decision notes
 
@@ -72,7 +72,6 @@ Per-service detail: `docs/legacy/memex-api-README.md` and `services/memex-ai/REA
 - **Python without a plugin:** `uv` already handles the environment and lockfile; Nx only needs to call it and cache the results.
 - **Docker contexts:** Java and UI images build from the repo root (`-f` path to the Dockerfile); the AI image builds from `services/memex-ai`.
 - **CI:** manual-only (`workflow_dispatch`) to avoid spending Actions minutes. Run it from the Actions tab.
-- **History:** imported with `git filter-repo`; the original three repos are unchanged. Dev databases that were committed in the old repos are untracked here (still present in old history).
 
 ## Admin panel (micro-frontend + two services)
 

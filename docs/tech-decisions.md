@@ -39,5 +39,3 @@
 **Python without an Nx plugin.** One Python project, no Python-to-Python dependencies; `uv` run-commands are enough.
 
 **Manual-only CI.** The GitHub Actions workflow is `workflow_dispatch` only, to avoid spending Actions minutes. Run it from the Actions tab.
-
-**Imported history.** The monorepo was built from three earlier repos with their history kept.

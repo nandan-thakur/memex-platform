@@ -10,7 +10,7 @@ AI sidecar for **Memex**, a knowledge and documentation hub for engineering team
 
 ## Why a separate service
 
-The heavy lifting in the agentic stack (retrieval, orchestration, guardrails, streaming) is Python-native. Keeping it out of the Spring services lets memex-api stay lean and mirrors how real platforms split deterministic services from LLM workloads.
+The heavy lifting in the agentic stack (retrieval, orchestration, guardrails, streaming) is Python-native. Keeping it out of the Spring services lets the Spring services stay lean and mirrors how real platforms split deterministic services from LLM workloads.
 
 ## Layout
 

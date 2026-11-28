@@ -1,4 +1,4 @@
-# Build context is the memex-ai repo root:
+# Build context is services/memex-ai:
 #   docker build -t memex-ai .
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
 WORKDIR /app
