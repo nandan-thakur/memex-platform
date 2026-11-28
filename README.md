@@ -4,7 +4,7 @@ Frontend for **Memex**, a knowledge and documentation hub for engineering teams.
 
 ## Stack
 
-- React 19 + TypeScript, Vite bundler
+- React 19.3 + TypeScript 6, Vite 8 bundler
 - Nx monorepo (pnpm workspaces underneath)
 - React Router for pages, Vitest + React Testing Library for tests
 
