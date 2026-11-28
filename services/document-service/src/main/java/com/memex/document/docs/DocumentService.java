@@ -1,6 +1,8 @@
 package com.memex.document.docs;
 
 import com.memex.document.auth.Role;
+import com.memex.document.outbox.OutboxEvent;
+import com.memex.document.outbox.OutboxEventRepository;
 import com.memex.document.auth.User;
 import com.memex.document.auth.UserRepository;
 import java.util.List;
@@ -22,11 +24,14 @@ public class DocumentService {
     private final DocumentRepository documents;
     private final SpaceRepository spaces;
     private final UserRepository users;
+    private final OutboxEventRepository outbox;
 
-    public DocumentService(DocumentRepository documents, SpaceRepository spaces, UserRepository users) {
+    public DocumentService(DocumentRepository documents, SpaceRepository spaces, UserRepository users,
+                           OutboxEventRepository outbox) {
         this.documents = documents;
         this.spaces = spaces;
         this.users = users;
+        this.outbox = outbox;
     }
 
     public User currentUser(UUID userId) {
@@ -51,7 +56,9 @@ public class DocumentService {
         requireWriter(actor);
         Space space = spaceId == null ? null : spaces.findById(spaceId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "space not found"));
-        return documents.save(new Document(title, contentJson, contentText, space, actor));
+        Document saved = documents.save(new Document(title, contentJson, contentText, space, actor));
+        outbox.save(new OutboxEvent(OutboxEvent.DOC_UPSERT, saved.getId()));
+        return saved;
     }
 
     @Transactional
@@ -67,7 +74,9 @@ public class DocumentService {
         Space space = spaceId == null ? null : spaces.findById(spaceId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "space not found"));
         doc.update(title, contentJson, contentText, space);
-        return documents.save(doc);
+        Document saved = documents.save(doc);
+        outbox.save(new OutboxEvent(OutboxEvent.DOC_UPSERT, saved.getId()));
+        return saved;
     }
 
     @Transactional
@@ -76,6 +85,7 @@ public class DocumentService {
         Document doc = get(id);
         requireOwnerOrAdmin(actor, doc);
         documents.delete(doc);
+        outbox.save(new OutboxEvent(OutboxEvent.DOC_DELETE, doc.getId()));
     }
 
     @Transactional(readOnly = true)

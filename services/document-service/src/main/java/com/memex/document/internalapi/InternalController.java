@@ -1,7 +1,15 @@
 package com.memex.document.internalapi;
 
 import com.memex.document.auth.Role;
+import com.memex.document.docs.Document;
 import com.memex.document.docs.DocumentRepository;
+import com.memex.document.outbox.OutboxEvent;
+import com.memex.document.outbox.OutboxEventRepository;
+import java.time.Instant;
+import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -23,12 +31,68 @@ import org.springframework.web.server.ResponseStatusException;
 public class InternalController {
 
     private final DocumentRepository documents;
+    private final OutboxEventRepository outbox;
     private final String internalToken;
 
-    public InternalController(DocumentRepository documents,
+    public InternalController(DocumentRepository documents, OutboxEventRepository outbox,
                               @Value("${memex.internal.token}") String internalToken) {
         this.documents = documents;
+        this.outbox = outbox;
         this.internalToken = internalToken;
+    }
+
+    public record OutboxEventView(long id, String type, UUID documentId, Instant occurredAt) {}
+
+    public record IndexDocView(UUID documentId, String title, String contentText,
+                               String spaceName, String ownerName, Instant updatedAt) {}
+
+    public record AckPayload(long through) {}
+
+    /** Events after {@code afterId}, oldest first. search-service polls this. */
+    @GetMapping("/outbox")
+    public List<OutboxEventView> outbox(@RequestParam(defaultValue = "0") long afterId,
+                                        @RequestHeader("X-Internal-Token") String token) {
+        requireToken(token);
+        return outbox.findTop100ByIdGreaterThanOrderByIdAsc(afterId).stream()
+                .map(e -> new OutboxEventView(e.getId(), e.getType(), e.getDocumentId(), e.getOccurredAt()))
+                .toList();
+    }
+
+    /** Ack processed events: delete everything up to and including {@code through}. */
+    @PostMapping("/outbox/ack")
+    @Transactional
+    public void ack(@RequestBody AckPayload payload, @RequestHeader("X-Internal-Token") String token) {
+        requireToken(token);
+        outbox.deleteAcked(payload.through());
+    }
+
+    /** Everything search-service needs to index one document. */
+    @GetMapping("/documents/{id}/index-doc")
+    @Transactional(readOnly = true)
+    public IndexDocView indexDoc(@PathVariable UUID id, @RequestHeader("X-Internal-Token") String token) {
+        requireToken(token);
+        return toIndexDoc(documents.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "document not found")));
+    }
+
+    /** Full backfill for a fresh index (first boot, reindex). */
+    @GetMapping("/documents/index-all")
+    @Transactional(readOnly = true)
+    public List<IndexDocView> indexAll(@RequestHeader("X-Internal-Token") String token) {
+        requireToken(token);
+        return documents.findAll().stream().map(this::toIndexDoc).toList();
+    }
+
+    private IndexDocView toIndexDoc(Document doc) {
+        return new IndexDocView(doc.getId(), doc.getTitle(), doc.getContentText(),
+                doc.getSpace() == null ? null : doc.getSpace().getName(),
+                doc.getOwner().getDisplayName(), doc.getUpdatedAt());
+    }
+
+    private void requireToken(String token) {
+        if (!internalToken.equals(token)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "bad internal token");
+        }
     }
 
     public record AccessView(boolean canRead, boolean canWrite) {}
@@ -36,9 +100,7 @@ public class InternalController {
     @GetMapping("/documents/{id}/access")
     public AccessView access(@PathVariable UUID id, @RequestParam UUID userId, @RequestParam String role,
                              @RequestHeader("X-Internal-Token") String token) {
-        if (!internalToken.equals(token)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "bad internal token");
-        }
+        requireToken(token);
         var doc = documents.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "document not found"));
         Role r = Role.valueOf(role);
