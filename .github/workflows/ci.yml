@@ -30,7 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -f apps/web/Dockerfile -t memex-ui .
+      - run: docker build -f docker/frontend.Dockerfile --build-arg APP=shell -t memex-shell .
+      - run: docker build -f docker/frontend.Dockerfile --build-arg APP=docs -t memex-docs .
+      - run: docker build -f docker/frontend.Dockerfile --build-arg APP=admin -t memex-admin .
       - run: docker build -f services/document-service/Dockerfile -t memex-document-service .
       - run: docker build -f services/search-service/Dockerfile -t memex-search-service .
       - run: docker build -f services/version-service/Dockerfile -t memex-version-service .

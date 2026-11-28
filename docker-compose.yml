@@ -13,6 +13,17 @@
 #   from this machine. Use dummy data while learning.
 name: memex
 
+# Shared build settings for the three UI images (see docker/frontend.Dockerfile).
+x-ui-build: &ui-build
+  context: .
+  dockerfile: docker/frontend.Dockerfile
+x-ui-args: &ui-args
+  # The browser talks to these, so they are the host-published URLs.
+  VITE_MEMEX_API_URL: http://localhost:8081
+  VITE_MEMEX_SEARCH_URL: http://localhost:8082
+  VITE_MEMEX_VERSION_URL: http://localhost:8083
+  VITE_MEMEX_AI_URL: http://localhost:8090
+
 services:
   postgres:
     image: pgvector/pgvector:pg17
@@ -104,23 +115,41 @@ services:
       - search-service
       - version-service
 
+  # --- UI: shell (host) + docs and admin remotes (Module Federation) ---
+  # The browser loads the shell on :80, which fetches remoteEntry.js from the
+  # remotes on :4201 and :4202 at runtime.
+  ui-docs:
+    build:
+      <<: *ui-build
+      args:
+        <<: *ui-args
+        APP: docs
+    ports:
+      - "127.0.0.1:4201:80"
+
+  ui-admin:
+    build:
+      <<: *ui-build
+      args:
+        <<: *ui-args
+        APP: admin
+    ports:
+      - "127.0.0.1:4202:80"
+
   ui:
     build:
-      context: .
-      dockerfile: apps/web/Dockerfile
+      <<: *ui-build
       args:
-        # The browser talks to these, so they are the host-published URLs.
-        VITE_MEMEX_API_URL: http://localhost:8081
-        VITE_MEMEX_SEARCH_URL: http://localhost:8082
-        VITE_MEMEX_VERSION_URL: http://localhost:8083
-        VITE_MEMEX_AI_URL: http://localhost:8090
+        <<: *ui-args
+        APP: shell
+        VITE_MEMEX_DOCS_REMOTE: http://localhost:4201/remoteEntry.js
+        VITE_MEMEX_ADMIN_REMOTE: http://localhost:4202/remoteEntry.js
     ports:
       - "127.0.0.1:80:80"
     depends_on:
+      - ui-docs
+      - ui-admin
       - document-service
-      - search-service
-      - version-service
-      - memex-ai
 
   # Optional, future: production search backend. Start with
   #   docker compose --profile opensearch up opensearch

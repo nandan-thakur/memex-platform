@@ -8,7 +8,7 @@
     "lint": "nx run-many -t lint",
     "graph": "nx graph",
     "affected:test": "nx affected -t test",
-    "web": "nx serve web",
+    "dev": "nx run-many -t serve -p @memex/shell @memex/docs @memex/admin --parallel=3",
     "stack:up": "docker compose up --build",
     "stack:down": "docker compose down"
   },
@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@module-federation/vite": "^1.25.1",
     "@nx/eslint": "24.1.0",
     "@nx/eslint-plugin": "24.1.0",
     "@nx/gradle": "24.1.0",

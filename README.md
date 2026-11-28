@@ -5,7 +5,10 @@ Monorepo for **Memex**, a knowledge and documentation hub for engineering teams.
 ## Layout
 
 ```
-apps/web                    React 19 + Vite UI (pnpm workspace package)
+apps/shell                  MFE host: chrome, theme, login, auth gate, routing   :4200
+apps/docs                   MFE remote: catalogue, editor, search, AI            :4201
+apps/admin                  MFE remote: user management + analytics              :4202
+libs/auth-client            shared session client (Module Federation singleton)
 services/common             shared Java module (auth, JWT, internal-token filter)
 services/document-service   Spring Boot: auth, documents, outbox      :8081
 services/search-service     Spring Boot: Lucene index, search         :8082
@@ -19,7 +22,7 @@ docker-compose.yml          full demo stack (postgres + 4 services + ui)
 
 | Stack | Integration | Notes |
 | --- | --- | --- |
-| UI | `@nx/vite`, `@nx/vitest`, `@nx/eslint` plugins | project `@memex-ui/web` (use `web` in commands) |
+| UI | `@nx/vite`, `@nx/vitest`, `@nx/eslint` plugins | projects `@memex/shell`, `@memex/docs`, `@memex/admin` (host + remotes via `@module-federation/vite`), lib `@memex/auth-client` |
 | Spring Boot | official `@nx/gradle` + Gradle plugin `dev.nx.gradle.project-graph` | Gradle root is the repo root; `settings.gradle` maps modules into `services/`. Projects are named `:document-service`, `:common`, ... and Nx reads the real `common` dependency edges from Gradle. |
 | Python | plain `project.json` with `uv` run-commands | `install`, `test`, `build`, `serve`, `docker-build`. No Python plugin: one Python project, no Python-to-Python deps. |
 
@@ -36,7 +39,7 @@ pnpm exec nx run-many -t lint test build # what CI runs
 pnpm exec nx affected -t test            # only what your change touches
 pnpm exec nx graph                       # dependency graph in the browser
 
-pnpm exec nx serve web                   # UI dev server
+pnpm dev                                 # shell + docs + admin dev servers (open :4200)
 pnpm exec nx test :document-service      # one Java service
 pnpm exec nx test memex-ai               # Python tests via uv
 pnpm exec nx serve memex-ai              # AI service with reload on :8090
@@ -49,7 +52,7 @@ Second runs hit the Nx cache (unchanged projects replay in about 2 seconds).
 
 ```bash
 cp .env.example .env          # optional: Gemini/Groq keys, secrets
-docker compose up --build     # UI on http://localhost
+docker compose up --build     # shell on http://localhost, remotes on :4201/:4202
 ```
 
 - The first account to sign up becomes ADMIN.

@@ -4,7 +4,16 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/web"
+      "path": "./apps/shell"
+    },
+    {
+      "path": "./apps/admin"
+    },
+    {
+      "path": "./apps/docs"
+    },
+    {
+      "path": "./libs/auth-client"
     }
   ]
 }
