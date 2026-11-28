@@ -4,7 +4,7 @@ AI sidecar for **Memex**, a knowledge and documentation hub for engineering team
 
 ## Stack
 
-- Python 3.12, FastAPI + uvicorn
+- Python 3.15, FastAPI + uvicorn
 - LangGraph for agent orchestration, langchain-core for abstractions
 - uv for dependency and project management
 
