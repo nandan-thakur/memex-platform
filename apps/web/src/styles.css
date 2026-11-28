@@ -410,3 +410,32 @@ body {
 .search-hit-meta { font-size: 12px; color: var(--text-secondary); }
 mark { background: rgba(250, 204, 21, 0.45); color: inherit; border-radius: 3px; padding: 0 1px; }
 [data-theme='dark'] mark { background: rgba(250, 204, 21, 0.3); }
+
+/* Phase 5: AI */
+.ai-ask-form { display: flex; gap: 8px; margin: 12px 0; }
+.ai-answer { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 8px 0; }
+.ai-answer-text { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+.ai-provider { font-size: 11px; margin: 8px 0 0; }
+.ai-sources { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 6px; }
+.ask-ai-toggle { margin-right: 8px; }
+.ai-summary {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 16px; font-size: 14px; line-height: 1.6;
+}
+.ai-summary p { margin: 4px 0 8px; }
+.ai-summary-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
+.hybrid-toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); white-space: nowrap; }
+.foundby {
+  font-style: normal; font-size: 11px; border: 1px solid var(--border); border-radius: 999px;
+  padding: 1px 8px; margin-right: 6px; color: var(--text-secondary);
+}
+.foundby-semantic { color: #6f42c1; border-color: #6f42c1; }
+.foundby-bm25 { color: #1a7f37; border-color: #1a7f37; }
+[data-theme='dark'] .foundby-semantic { color: #d2a8ff; border-color: #d2a8ff; }
+[data-theme='dark'] .foundby-bm25 { color: #3fb950; border-color: #3fb950; }
+
+/* AI panel docks as a right drawer regardless of where it is mounted */
+.ai-panel {
+  position: fixed; top: 57px; right: 0; bottom: 0; z-index: 20;
+  overflow-y: auto; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+}

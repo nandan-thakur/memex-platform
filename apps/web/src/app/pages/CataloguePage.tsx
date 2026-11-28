@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useState as useSearchState } from 'react';
+import { AiPanel } from './AiPanel';
 import { documentsApi, spacesApi, type MemexDocument, type Space } from '../documents';
 import { useAuth } from '../auth';
 import { AppShell } from '../AppShell';
@@ -16,6 +17,7 @@ function formatWhen(iso: string) {
 
 export function CataloguePage() {
   const [searchText, setSearchText] = useSearchState('');
+  const [showAi, setShowAi] = useSearchState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
   const [documents, setDocuments] = useState<MemexDocument[]>([]);
@@ -60,7 +62,7 @@ export function CataloguePage() {
 
   return (
     <AppShell>
-      <div className="catalogue">
+      <div className="catalogue" style={showAi ? { paddingRight: 340 } : undefined}>
         <aside className="catalogue-sidebar">
           <button
             className={`space-item ${activeSpace === null ? 'active' : ''}`}
@@ -99,6 +101,7 @@ export function CataloguePage() {
           </form>
           <div className="catalogue-header">
             <h1>{activeSpace ? spaces.find((s) => s.id === activeSpace)?.name : 'All documents'}</h1>
+            <button className="back-button ask-ai-toggle" onClick={() => setShowAi((v) => !v)}>{showAi ? "Close AI" : "Ask AI"}</button>
             {canWrite && <button className="button-primary button-inline" onClick={newDocument}>New document</button>}
           </div>
           {loading ? (
@@ -131,6 +134,7 @@ export function CataloguePage() {
             </ul>
           )}
         </main>
+      {showAi && <AiPanel onClose={() => setShowAi(false)} />}
       </div>
     </AppShell>
   );
