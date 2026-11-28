@@ -1,0 +1,6 @@
+rootProject.name = 'memex-api'
+
+include 'common'
+include 'document-service'
+include 'search-service'
+include 'version-service'
