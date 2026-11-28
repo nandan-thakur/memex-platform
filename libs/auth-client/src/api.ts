@@ -33,6 +33,7 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
   });
   if (!res.ok) {
     const message = res.status === 401 ? 'Invalid email or password' : `Request failed (${res.status})`;
+    if (res.status === 403) throw new Error('This account is disabled. Contact an administrator.');
     throw new Error(res.status === 409 ? 'That email is already registered' : message);
   }
   return res.json() as Promise<T>;
