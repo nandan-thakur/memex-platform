@@ -7,6 +7,7 @@ import { UsersPage } from './pages/UsersPage';
 /**
  * Admin remote. The shell mounts this at /admin/* behind its ADMIN gate; the
  * backend services re-check the role on every call, so the gate is UX only.
+ * Routes are relative to the shell mount point (/admin).
  */
 export function AdminApp() {
   return (
@@ -18,9 +19,9 @@ export function AdminApp() {
       </nav>
       <section className="admin-body">
         <Routes>
-          <Route path="/admin" element={<DashboardPage />} />
-          <Route path="/admin/users" element={<UsersPage />} />
-          <Route path="/admin/audit" element={<AuditPage />} />
+          <Route index element={<DashboardPage />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="audit" element={<AuditPage />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </section>

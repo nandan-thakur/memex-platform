@@ -9,13 +9,15 @@ apps/shell                  MFE host: chrome, theme, login, auth gate, routing  
 apps/docs                   MFE remote: catalogue, editor, search, AI            :4201
 apps/admin                  MFE remote: user management + analytics              :4202
 libs/auth-client            shared session client (Module Federation singleton)
-services/common             shared Java module (auth, JWT, internal-token filter)
+services/common             shared Java lib: AccessTokenVerifier (JWT verify), AnalyticsClient
 services/document-service   Spring Boot: auth, documents, outbox      :8081
 services/search-service     Spring Boot: Lucene index, search         :8082
 services/version-service    Spring Boot: version history + diffs      :8083
+services/user-management-service  Spring Boot: admin user API (stateless)  :8085
+services/admin-dashboard-service  Spring Boot: analytics + dashboard data   :8084
 services/memex-ai           FastAPI: embeddings, RAG, summaries       :8090
 docs/legacy                 READMEs and plans from the three old repos
-docker-compose.yml          full demo stack (postgres + 4 services + ui)
+docker-compose.yml          full demo stack (postgres + 6 services + AI + 3 UI containers)
 ```
 
 ## How Nx sees each stack
@@ -69,3 +71,11 @@ Per-service detail: `docs/legacy/memex-api-README.md` and `services/memex-ai/REA
 - **Docker contexts:** Java and UI images build from the repo root (`-f` path to the Dockerfile); the AI image builds from `services/memex-ai`.
 - **CI:** manual-only (`workflow_dispatch`) to avoid spending Actions minutes. Run it from the Actions tab.
 - **History:** imported with `git filter-repo`; the original three repos are unchanged. Dev databases that were committed in the old repos are untracked here (still present in old history).
+
+## Admin panel (micro-frontend + two services)
+
+- `/admin` in the shell loads the **admin remote** (ADMIN role only): dashboard charts, user management (change role, disable/enable), audit log.
+- **user-management-service** (:8085) is stateless. It verifies the admin's JWT, then calls document-service `/internal/users` with the internal token and an `X-Actor-*` header. document-service owns identity, so the rules live there: last active ADMIN cannot be demoted or disabled, you cannot disable yourself, disabled users cannot sign in or refresh, every change goes to an audit log.
+- **admin-dashboard-service** (:8084) stores raw events in its own Postgres schema `analytics` (Flyway; H2 locally). Sources: document-service outbox (consumer `analytics`: document upserts and deletes), `POST /internal/events` (LOGIN and SIGNUP from document-service), plus live identity/content stats from document-service `/internal/stats`.
+- Compose sets `MEMEX_OUTBOX_CONSUMERS=search,ai,analytics`. Run document-service without the dashboard and keep the default (`search,ai`), or the outbox will wait for an `analytics` ack that never comes.
+- Module Federation: shell is the host, remotes are loaded from `VITE_MEMEX_DOCS_REMOTE` / `VITE_MEMEX_ADMIN_REMOTE` (build-time). `react`, `react-dom`, `react-router-dom` and `@memex/auth-client` are shared singletons, so one login serves every module. Remote routes are relative to their mount point (`/` for docs, `/admin` for admin).
