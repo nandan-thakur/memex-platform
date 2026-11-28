@@ -1,6 +1,6 @@
 # Pending work
 
-- Phase 1: Auth + RBAC (login/signup pages, protected routes)
+- Phase 1 done. Next: Phase 2 document editor + catalogue pages
 - Phase 2: Document editor + catalogue
 - Phase 3: Version history UI with diff view
 - Phase 4: Search interface with highlighting/filters
