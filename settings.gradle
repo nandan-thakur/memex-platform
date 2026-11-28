@@ -2,7 +2,7 @@ rootProject.name = 'memex-platform'
 
 // Spring Boot modules live under services/. The Gradle root is the repo root so
 // Nx (@nx/gradle) and the Gradle wrapper both work from one place.
-['common', 'document-service', 'search-service', 'version-service'].each { name ->
+['common', 'document-service', 'search-service', 'version-service', 'user-management-service', 'admin-dashboard-service'].each { name ->
     include name
     project(":${name}").projectDir = file("services/${name}")
 }

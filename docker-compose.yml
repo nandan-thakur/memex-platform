@@ -4,8 +4,9 @@
 # Notes:
 # - Secrets and API keys come from .env (copy .env.example to .env); .env is
 #   git-ignored so real keys never land in source control.
-# - Both Java services share one Postgres database (their table names do not
-#   overlap); split into two databases if you ever add Flyway.
+# - The Java services share one Postgres database. document-service and
+#   version-service use public tables (Hibernate ddl-auto=update); admin-dashboard-service
+#   owns the separate "analytics" schema, migrated by Flyway.
 # - search-service uses its embedded Lucene index here. The optional
 #   OpenSearch service below is the documented production swap, not wired in yet.
 # - The first account to sign up through the UI becomes ADMIN.
@@ -23,6 +24,8 @@ x-ui-args: &ui-args
   VITE_MEMEX_SEARCH_URL: http://localhost:8082
   VITE_MEMEX_VERSION_URL: http://localhost:8083
   VITE_MEMEX_AI_URL: http://localhost:8090
+  VITE_MEMEX_USERS_URL: http://localhost:8085
+  VITE_MEMEX_ADMIN_URL: http://localhost:8084
 
 services:
   postgres:
@@ -48,6 +51,9 @@ services:
       MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
       MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
       MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
+      # The analytics consumer (admin-dashboard-service) must ack outbox events too.
+      MEMEX_OUTBOX_CONSUMERS: search,ai,analytics
+      MEMEX_ANALYTICS_URL: http://admin-dashboard-service:8084
     ports:
       - "127.0.0.1:8081:8081"
     depends_on:
@@ -83,6 +89,39 @@ services:
       MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
     ports:
       - "127.0.0.1:8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      document-service:
+        condition: service_started
+
+  user-management-service:
+    build:
+      context: .
+      dockerfile: services/user-management-service/Dockerfile
+    environment:
+      MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
+      MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
+      MEMEX_DOCUMENT_SERVICE_URL: http://document-service:8081
+      MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
+    ports:
+      - "127.0.0.1:8085:8085"
+    depends_on:
+      - document-service
+
+  admin-dashboard-service:
+    build:
+      context: .
+      dockerfile: services/admin-dashboard-service/Dockerfile
+    environment:
+      # Same Postgres; this service owns the "analytics" schema (Flyway).
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/memex
+      MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
+      MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
+      MEMEX_DOCUMENT_SERVICE_URL: http://document-service:8081
+      MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
+    ports:
+      - "127.0.0.1:8084:8084"
     depends_on:
       postgres:
         condition: service_healthy
@@ -150,6 +189,8 @@ services:
       - ui-docs
       - ui-admin
       - document-service
+      - user-management-service
+      - admin-dashboard-service
 
   # Optional, future: production search backend. Start with
   #   docker compose --profile opensearch up opensearch
