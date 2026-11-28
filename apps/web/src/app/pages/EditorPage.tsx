@@ -25,6 +25,9 @@ export function EditorPage() {
   // The version we last confirmed on the server. Guards the autosave against
   // silently writing over a newer copy (the server enforces it with 409 too).
   const versionRef = useRef(0);
+  // Autosave timers outlive renders; read the title through a ref so a save
+  // never goes out with a stale (or empty) title from an old closure.
+  const titleRef = useRef('');
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -45,8 +48,8 @@ export function EditorPage() {
     } as MemexDocument;
     try {
       const updated = await documentsApi.update(
-        { ...snapshot, title } as MemexDocument,
-        title,
+        { ...snapshot, title: titleRef.current } as MemexDocument,
+        titleRef.current,
         JSON.stringify(editor.getJSON()),
         editor.getText(),
       );
@@ -77,6 +80,7 @@ export function EditorPage() {
       .then((d) => {
         setDoc(d);
         setTitle(d.title);
+        titleRef.current = d.title;
         versionRef.current = d.version;
         editor.commands.setContent(JSON.parse(d.contentJson));
       })
@@ -92,6 +96,7 @@ export function EditorPage() {
     const fresh = await documentsApi.get(id);
     setDoc(fresh);
     setTitle(fresh.title);
+    titleRef.current = fresh.title;
     versionRef.current = fresh.version;
     editor.commands.setContent(JSON.parse(fresh.contentJson));
     setSaveState('saved');
@@ -145,7 +150,7 @@ export function EditorPage() {
           className="editor-title"
           value={title}
           placeholder="Untitled"
-          onChange={(e) => { setTitle(e.target.value); setSaveState('dirty'); scheduleSave(); }}
+          onChange={(e) => { setTitle(e.target.value); titleRef.current = e.target.value; setSaveState('dirty'); scheduleSave(); }}
         />
         <EditorContent editor={editor} className="editor-content" />
       </div>

@@ -384,3 +384,29 @@ body {
 [data-theme='dark'] .stat-del { color: #f85149; }
 [data-theme='dark'] .diff-add { color: #3fb950; background: rgba(63, 185, 80, 0.15); }
 [data-theme='dark'] .diff-del { color: #f85149; background: rgba(248, 81, 73, 0.15); }
+
+/* Phase 4: search */
+.search-page { max-width: 760px; margin: 0 auto; padding: 24px; }
+.search-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+.catalogue-search { margin-bottom: 20px; }
+.search-input {
+  flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: 14px; outline: none;
+}
+.search-input:focus { border-color: var(--text-secondary); }
+.search-filter {
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: 13px;
+}
+.search-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.search-hit {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; cursor: pointer; color: var(--text);
+}
+.search-hit:hover { border-color: var(--text-secondary); }
+.search-hit-title { font-weight: 600; font-size: 15px; }
+.search-hit-snippet { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.search-hit-meta { font-size: 12px; color: var(--text-secondary); }
+mark { background: rgba(250, 204, 21, 0.45); color: inherit; border-radius: 3px; padding: 0 1px; }
+[data-theme='dark'] mark { background: rgba(250, 204, 21, 0.3); }

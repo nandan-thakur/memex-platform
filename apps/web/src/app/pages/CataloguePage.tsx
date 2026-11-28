@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useState as useSearchState } from 'react';
 import { documentsApi, spacesApi, type MemexDocument, type Space } from '../documents';
 import { useAuth } from '../auth';
 import { AppShell } from '../AppShell';
@@ -14,6 +15,7 @@ function formatWhen(iso: string) {
 }
 
 export function CataloguePage() {
+  const [searchText, setSearchText] = useSearchState('');
   const navigate = useNavigate();
   const { user } = useAuth();
   const [documents, setDocuments] = useState<MemexDocument[]>([]);
@@ -92,6 +94,9 @@ export function CataloguePage() {
           )}
         </aside>
         <main className="catalogue-main">
+          <form className="search-bar catalogue-search" onSubmit={(e) => { e.preventDefault(); if (searchText.trim()) navigate(`/search?q=${encodeURIComponent(searchText.trim())}`); }}>
+            <input className="search-input" value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search documents..." />
+          </form>
           <div className="catalogue-header">
             <h1>{activeSpace ? spaces.find((s) => s.id === activeSpace)?.name : 'All documents'}</h1>
             {canWrite && <button className="button-primary button-inline" onClick={newDocument}>New document</button>}
