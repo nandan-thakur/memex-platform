@@ -34,11 +34,13 @@ public class DocumentService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "user gone"));
     }
 
+    @Transactional(readOnly = true)
     public List<Document> list(UUID spaceId) {
         return spaceId == null ? documents.findAllByOrderByUpdatedAtDesc()
                 : documents.findBySpaceIdOrderByUpdatedAtDesc(spaceId);
     }
 
+    @Transactional(readOnly = true)
     public Document get(UUID id) {
         return documents.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "document not found"));
@@ -76,6 +78,7 @@ public class DocumentService {
         documents.delete(doc);
     }
 
+    @Transactional(readOnly = true)
     public List<Space> listSpaces() {
         return spaces.findAllByOrderByCreatedAtAsc();
     }

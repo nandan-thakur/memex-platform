@@ -29,7 +29,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // The /error dispatch must stay open or every 4xx from a controller comes back as 403.
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll()
-                        .requestMatchers("/health", "/actuator/health", "/auth/**", "/h2-console/**").permitAll()
+                        .requestMatchers("/health", "/actuator/health", "/auth/**", "/h2-console/**", "/internal/**").permitAll()
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
