@@ -5,3 +5,8 @@ node_modules
 **/.nx
 .dockerignore
 Dockerfile
+**/build
+**/data
+**/.gradle
+**/.venv
+**/__pycache__

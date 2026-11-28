@@ -1,5 +1,5 @@
-# Build context is the memex-ui repo root:
-#   docker build -t memex-ui .
+# Build context is the monorepo root:
+#   docker build -f apps/web/Dockerfile -t memex-ui .
 FROM node:24-alpine AS build
 WORKDIR /app
 RUN corepack enable

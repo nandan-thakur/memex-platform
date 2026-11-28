@@ -1,0 +1,41 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "memex-ai",
+  "projectType": "application",
+  "sourceRoot": "services/memex-ai/src",
+  "tags": ["lang:python", "scope:ai", "type:service"],
+  "targets": {
+    "install": {
+      "command": "uv sync --frozen",
+      "options": { "cwd": "services/memex-ai" },
+      "cache": false,
+      "inputs": [{ "fileset": "{projectRoot}/pyproject.toml" }, { "fileset": "{projectRoot}/uv.lock" }]
+    },
+    "test": {
+      "command": "uv run --frozen pytest -q",
+      "options": { "cwd": "services/memex-ai" },
+      "dependsOn": ["install"],
+      "cache": true,
+      "inputs": ["default", { "fileset": "{projectRoot}/uv.lock" }]
+    },
+    "build": {
+      "command": "uv build --out-dir dist",
+      "options": { "cwd": "services/memex-ai" },
+      "dependsOn": ["install"],
+      "cache": true,
+      "inputs": ["production", { "fileset": "{projectRoot}/uv.lock" }],
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "serve": {
+      "command": "uv run --frozen uvicorn memex_ai.main:app --reload --port 8090",
+      "options": { "cwd": "services/memex-ai" },
+      "dependsOn": ["install"],
+      "continuous": true
+    },
+    "docker-build": {
+      "command": "docker build -t memex-ai .",
+      "options": { "cwd": "services/memex-ai" },
+      "cache": false
+    }
+  }
+}

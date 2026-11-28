@@ -6,22 +6,32 @@ on:
   workflow_dispatch:
 
 jobs:
-  lint-test-build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
           cache: pnpm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: astral-sh/setup-uv@v6
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec nx lint web
-      - run: pnpm exec nx test web
-      - run: pnpm exec nx build web
+      - run: pnpm exec nx run-many -t lint test build
 
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t memex-ui .
+      - run: docker build -f apps/web/Dockerfile -t memex-ui .
+      - run: docker build -f services/document-service/Dockerfile -t memex-document-service .
+      - run: docker build -f services/search-service/Dockerfile -t memex-search-service .
+      - run: docker build -f services/version-service/Dockerfile -t memex-version-service .
+      - run: docker build -t memex-ai services/memex-ai

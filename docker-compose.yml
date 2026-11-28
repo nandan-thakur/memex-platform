@@ -1,6 +1,5 @@
-# One-command demo stack. Expects the three repos checked out side by side:
-#   memex-ui/  memex-api/  memex-ai/
-# then: docker compose -f memex-api/docker-compose.yml up --build
+# One-command demo stack, run from the monorepo root:
+#   docker compose up --build
 #
 # Notes:
 # - Secrets and API keys come from .env (copy .env.example to .env); .env is
@@ -32,7 +31,7 @@ services:
   document-service:
     build:
       context: .
-      dockerfile: document-service/Dockerfile
+      dockerfile: services/document-service/Dockerfile
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/memex
       MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
@@ -47,7 +46,7 @@ services:
   search-service:
     build:
       context: .
-      dockerfile: search-service/Dockerfile
+      dockerfile: services/search-service/Dockerfile
     environment:
       MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
       MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
@@ -64,7 +63,7 @@ services:
   version-service:
     build:
       context: .
-      dockerfile: version-service/Dockerfile
+      dockerfile: services/version-service/Dockerfile
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/memex
       MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
@@ -81,7 +80,7 @@ services:
 
   memex-ai:
     build:
-      context: ../memex-ai
+      context: ./services/memex-ai
     environment:
       MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
       MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
@@ -107,7 +106,8 @@ services:
 
   ui:
     build:
-      context: ../memex-ui
+      context: .
+      dockerfile: apps/web/Dockerfile
       args:
         # The browser talks to these, so they are the host-published URLs.
         VITE_MEMEX_API_URL: http://localhost:8081

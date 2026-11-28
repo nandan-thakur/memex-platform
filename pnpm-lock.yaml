@@ -213,6 +213,9 @@ importers:
       '@nx/eslint-plugin':
         specifier: 24.1.0
         version: 24.1.0(@babel/traverse@7.29.15(supports-color@7.2.0))(@eslint/js@10.0.1(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0)))(@swc/cli@0.8.2(@swc/core@1.15.47(@swc/helpers@0.5.24))(supports-color@7.2.0))(@swc/core@1.15.47(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-config-prettier@10.1.8(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0)))(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@7.2.0)(typescript-eslint@8.74.0(eslint@10.15.0(jiti@2.4.2)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(typescript@6.0.3)
+      '@nx/gradle':
+        specifier: 24.1.0
+        version: 24.1.0(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@nx/js':
         specifier: 24.1.0
         version: 24.1.0(@babel/traverse@7.29.15(supports-color@7.2.0))(@swc/cli@0.8.2(@swc/core@1.15.47(@swc/helpers@0.5.24))(supports-color@7.2.0))(@swc/core@1.15.47(@swc/helpers@0.5.24))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)
@@ -1234,6 +1237,9 @@ packages:
         optional: true
       '@zkochan/js-yaml':
         optional: true
+
+  '@nx/gradle@24.1.0':
+    resolution: {integrity: sha512-VBNRy+3xuniOIHJf6Eg3AGRjYkFvWOtK2c+4bC5QBTJuKvH6/4eEpkvFa8kL+ELhuGk9fTKowYuXLHDZY7+7qg==}
 
   '@nx/js@24.1.0':
     resolution: {integrity: sha512-erojuYFpMwNdvm9lvqb/YwmSPf9U7i095m7ESKVQELXFExauINXkCxdln4hbAPlLUmhqYlllojuCz60RI5p3pQ==}
@@ -3757,6 +3763,10 @@ packages:
     resolution: {integrity: sha512-s9euYHM//T3loJtbNUYdbAzsMlvKBeRS+XCLFy+UGosMQH19Hwjap5k19i4PPAEJJBsVIpMpVTxl4fIqCuNfUg==}
     engines: {node: '>=14.16'}
 
+  toml-eslint-parser@0.10.1:
+    resolution: {integrity: sha512-9mjy3frhioGIVGcwamlVlUyJ9x+WHw/TXiz9R4YOlmsIuBN43r9Dp8HZ35SF9EKjHrn3BUZj04CF+YqZ2oJ+7w==}
+    engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
     engines: {node: '>=6'}
@@ -5154,6 +5164,14 @@ snapshots:
       - nx
       - supports-color
       - verdaccio
+
+  '@nx/gradle@24.1.0(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))':
+    dependencies:
+      '@nx/devkit': 24.1.0(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))
+      toml-eslint-parser: 0.10.1
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - nx
 
   '@nx/js@24.1.0(@babel/traverse@7.29.15(supports-color@7.2.0))(@swc/cli@0.8.2(@swc/core@1.15.47(@swc/helpers@0.5.24))(supports-color@7.2.0))(@swc/core@1.15.47(@swc/helpers@0.5.24))(nx@24.1.0(@swc/core@1.15.47(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:
@@ -7767,6 +7785,10 @@ snapshots:
       '@borewit/text-codec': 0.2.3
       '@tokenizer/token': 0.3.0
       ieee754: 1.2.1
+
+  toml-eslint-parser@0.10.1:
+    dependencies:
+      eslint-visitor-keys: 3.4.3
 
   totalist@3.0.1: {}
 

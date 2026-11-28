@@ -1,10 +1,10 @@
 # Pending work
 
-- Phase 1 done. Next: Phase 2 document editor + catalogue pages
-- Phase 2 done: Document editor + catalogue
-- Phase 3 done: Version history UI with diff view
-- Phase 4 done. Next: Phase 5 AI features
-- Phase 4: Search interface with highlighting/filters
-- Phase 5: AI features UI (semantic search, RAG Q&A with sources panel, summarization)
-- Phase 6: Test coverage push
-- Phase 7: Docker + GitHub Actions CI
+- Verify `docker compose up --build` end to end on a machine with Docker (not run during migration: no Docker daemon available)
+- Run the manual CI workflow once from the Actions tab and fix anything it finds
+- Test coverage push (JUnit + Testcontainers for the Java services, UI component tests)
+- Enforce module boundaries with tags (`@nx/enforce-module-boundaries` for TS; tags exist on `memex-ai`)
+- Search: OpenSearch indexing pipeline (transactional outbox) as the production swap for the embedded Lucene index
+- Optional: Nx remote cache, and `nx affected` in CI once the workflow is trusted
+- Stretch: auto-documentation agent watching API/code changes
+- Once happy with this repo, archive `memex-ui`, `memex-api`, `memex-ai`
