@@ -346,3 +346,41 @@ body {
 }
 
 .editor-missing { padding: 60px; text-align: center; }
+
+/* Phase 3: version history */
+.editor-with-history { display: flex; align-items: flex-start; gap: 0; }
+.editor-with-history .editor-page { flex: 1; min-width: 0; }
+.history-toggle { margin-left: 12px; }
+.history-panel {
+  width: 340px; flex-shrink: 0; border-left: 1px solid var(--border);
+  padding: 20px; min-height: calc(100vh - 57px); background: var(--bg);
+}
+.history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.history-head h2 { font-size: 15px; margin: 0; }
+.history-head h3 { font-size: 13px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-list { list-style: none; margin: 12px 0; padding: 0; }
+.version-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  background: none; border: 1px solid transparent; border-radius: 8px;
+  padding: 8px 10px; cursor: pointer; color: var(--text); font-size: 13px;
+}
+.version-row:hover { background: var(--surface); }
+.version-row-active { border-color: var(--border); background: var(--surface); }
+.version-no { font-weight: 600; font-variant-numeric: tabular-nums; }
+.version-meta { color: var(--text-secondary); font-size: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.version-stats { display: flex; gap: 6px; font-style: normal; font-size: 12px; }
+.stat-add { color: #1a7f37; font-style: normal; }
+.stat-del { color: #cf222e; font-style: normal; }
+.version-detail { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; }
+.diff-view, .version-content {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px; margin: 8px 0 14px; white-space: pre-wrap; word-break: break-word;
+  max-height: 220px; overflow: auto;
+}
+.diff-add { background: rgba(26, 127, 55, 0.12); color: #1a7f37; display: inline; }
+.diff-del { background: rgba(207, 34, 46, 0.12); color: #cf222e; text-decoration: line-through; display: inline; }
+[data-theme='dark'] .stat-add { color: #3fb950; }
+[data-theme='dark'] .stat-del { color: #f85149; }
+[data-theme='dark'] .diff-add { color: #3fb950; background: rgba(63, 185, 80, 0.15); }
+[data-theme='dark'] .diff-del { color: #f85149; background: rgba(248, 81, 73, 0.15); }

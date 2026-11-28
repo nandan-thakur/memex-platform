@@ -3,7 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { documentsApi, type MemexDocument } from '../documents';
+import { versionsApi } from '../versions';
+import { useAuth } from '../auth';
 import { AppShell } from '../AppShell';
+import { HistoryPanel } from './HistoryPanel';
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'conflict';
 
@@ -16,6 +19,8 @@ export function EditorPage() {
   const [title, setTitle] = useState('');
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [notFound, setNotFound] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const { user } = useAuth();
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The version we last confirmed on the server. Guards the autosave against
   // silently writing over a newer copy (the server enforces it with 409 too).
@@ -48,6 +53,10 @@ export function EditorPage() {
       versionRef.current = updated.version;
       setDoc(updated);
       setSaveState('saved');
+      // History write is best-effort: a version-service outage must not block editing.
+      versionsApi
+        .record(id, updated.title, editor.getText(), user?.displayName ?? 'Unknown')
+        .catch(() => undefined);
     } catch (e) {
       if (e instanceof Error && e.message.includes('409')) {
         setSaveState('conflict');
@@ -55,7 +64,7 @@ export function EditorPage() {
         setSaveState('dirty');
       }
     }
-  }, [editor, id, title, doc?.spaceId]);
+  }, [editor, id, title, doc?.spaceId, user?.displayName]);
 
   const scheduleSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -88,6 +97,18 @@ export function EditorPage() {
     setSaveState('saved');
   }
 
+  function restoreText(contentText: string) {
+    if (!editor) return;
+    const paragraphs = contentText.split('\n').map((line) => ({
+      type: 'paragraph',
+      content: line ? [{ type: 'text', text: line }] : undefined,
+    }));
+    editor.commands.setContent({ type: 'doc', content: paragraphs });
+    setSaveState('dirty');
+    scheduleSave();
+    setShowHistory(false);
+  }
+
   if (notFound) {
     return (
       <AppShell>
@@ -101,9 +122,13 @@ export function EditorPage() {
 
   return (
     <AppShell>
+      <div className="editor-with-history">
       <div className="editor-page">
         <div className="editor-toolbar">
           <button className="back-button" onClick={() => navigate('/')}>← Catalogue</button>
+          <button className="back-button history-toggle" onClick={() => setShowHistory((v) => !v)}>
+            {showHistory ? 'Close history' : 'History'}
+          </button>
           <span className={`save-indicator save-${saveState}`}>
             {saveState === 'saved' && 'Saved'}
             {saveState === 'dirty' && 'Unsaved changes'}
@@ -123,6 +148,10 @@ export function EditorPage() {
           onChange={(e) => { setTitle(e.target.value); setSaveState('dirty'); scheduleSave(); }}
         />
         <EditorContent editor={editor} className="editor-content" />
+      </div>
+      {showHistory && id && (
+        <HistoryPanel documentId={id} onClose={() => setShowHistory(false)} onRestore={restoreText} />
+      )}
       </div>
     </AppShell>
   );

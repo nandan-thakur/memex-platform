@@ -67,7 +67,12 @@ export async function logout() {
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  return apiFetchTo<T>(API_BASE, path, init);
+}
+
+/** Same as apiFetch but against another memex service (version-service, search-service). */
+export async function apiFetchTo<T>(base: string, path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${base}${path}`, {
     ...init,
     headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${accessToken}` },
     credentials: 'include',
