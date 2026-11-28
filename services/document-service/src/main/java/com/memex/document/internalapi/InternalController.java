@@ -3,8 +3,11 @@ package com.memex.document.internalapi;
 import com.memex.document.auth.Role;
 import com.memex.document.docs.Document;
 import com.memex.document.docs.DocumentRepository;
+import com.memex.document.outbox.OutboxAck;
+import com.memex.document.outbox.OutboxAckRepository;
 import com.memex.document.outbox.OutboxEvent;
 import com.memex.document.outbox.OutboxEventRepository;
+import java.util.Arrays;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,12 +35,18 @@ public class InternalController {
 
     private final DocumentRepository documents;
     private final OutboxEventRepository outbox;
+    private final OutboxAckRepository acks;
+    private final List<String> consumers;
     private final String internalToken;
 
     public InternalController(DocumentRepository documents, OutboxEventRepository outbox,
-                              @Value("${memex.internal.token}") String internalToken) {
+                              OutboxAckRepository acks,
+                              @Value("${memex.internal.token}") String internalToken,
+                              @Value("${memex.outbox.consumers:search,ai}") String consumers) {
         this.documents = documents;
         this.outbox = outbox;
+        this.acks = acks;
+        this.consumers = Arrays.asList(consumers.split(","));
         this.internalToken = internalToken;
     }
 
@@ -46,7 +55,7 @@ public class InternalController {
     public record IndexDocView(UUID documentId, String title, String contentText,
                                String spaceName, String ownerName, Instant updatedAt) {}
 
-    public record AckPayload(long through) {}
+    public record AckPayload(String consumer, long through) {}
 
     /** Events after {@code afterId}, oldest first. search-service polls this. */
     @GetMapping("/outbox")
@@ -58,12 +67,21 @@ public class InternalController {
                 .toList();
     }
 
-    /** Ack processed events: delete everything up to and including {@code through}. */
+    /**
+     * Ack processed events. An event is deleted only after every configured
+     * consumer has acked past it, so consumers never starve each other.
+     */
     @PostMapping("/outbox/ack")
     @Transactional
     public void ack(@RequestBody AckPayload payload, @RequestHeader("X-Internal-Token") String token) {
         requireToken(token);
-        outbox.deleteAcked(payload.through());
+        var ack = acks.findById(payload.consumer())
+                .orElse(new OutboxAck(payload.consumer(), 0));
+        ack.setThrough(Math.max(ack.getThrough(), payload.through()));
+        acks.save(ack);
+        if (acks.countByConsumerIn(consumers) >= consumers.size()) {
+            acks.minThrough(consumers).ifPresent(outbox::deleteAcked);
+        }
     }
 
     /** Everything search-service needs to index one document. */

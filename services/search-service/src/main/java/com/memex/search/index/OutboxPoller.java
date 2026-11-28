@@ -26,7 +26,7 @@ public class OutboxPoller {
     private static final Logger log = LoggerFactory.getLogger(OutboxPoller.class);
 
     public record OutboxEventView(long id, String type, UUID documentId, Instant occurredAt) {}
-    public record AckPayload(long through) {}
+    public record AckPayload(String consumer, long through) {}
 
     private final RestClient client;
     private final String token;
@@ -79,7 +79,7 @@ public class OutboxPoller {
             }
             client.post().uri("/internal/outbox/ack")
                     .header("X-Internal-Token", token)
-                    .body(new AckPayload(lastId))
+                    .body(new AckPayload("search", lastId))
                     .retrieve().toBodilessEntity();
             saveState();
         } catch (Exception e) {

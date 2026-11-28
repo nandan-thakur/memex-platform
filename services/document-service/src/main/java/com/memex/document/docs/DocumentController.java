@@ -35,7 +35,8 @@ public class DocumentController {
 
     public record UpdatePayload(
             long version,
-            @NotBlank @Size(max = 200) String title,
+            // Blank is fine: untitled documents stay saveable; the UI renders them as "Untitled".
+            @Size(max = 200) String title,
             @NotBlank String contentJson,
             String contentText,
             UUID spaceId) {}
