@@ -8,6 +8,8 @@
 # - search-service uses its embedded Lucene index here. The optional
 #   OpenSearch service below is the documented production swap, not wired in yet.
 # - The first account to sign up through the UI becomes ADMIN.
+# - Published ports bind to loopback only, so the demo stack is reachable only
+#   from this machine. Use dummy data while learning.
 name: memex
 
 services:
@@ -35,7 +37,7 @@ services:
       MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
       MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     depends_on:
       postgres:
         condition: service_healthy
@@ -53,7 +55,7 @@ services:
     volumes:
       - searchdata:/app/data
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
     depends_on:
       - document-service
 
@@ -68,7 +70,7 @@ services:
       MEMEX_DOCUMENT_SERVICE_URL: http://document-service:8081
       MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
     ports:
-      - "8083:8083"
+      - "127.0.0.1:8083:8083"
     depends_on:
       postgres:
         condition: service_healthy
@@ -89,7 +91,7 @@ services:
     volumes:
       - aidata:/app/data
     ports:
-      - "8090:8090"
+      - "127.0.0.1:8090:8090"
     depends_on:
       - document-service
       - search-service
@@ -105,7 +107,7 @@ services:
         VITE_MEMEX_VERSION_URL: http://localhost:8083
         VITE_MEMEX_AI_URL: http://localhost:8090
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
     depends_on:
       - document-service
       - search-service
@@ -124,7 +126,7 @@ services:
     volumes:
       - osdata:/usr/share/opensearch/data
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
 
 volumes:
   pgdata:
