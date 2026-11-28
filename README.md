@@ -2,7 +2,7 @@
 
 Monorepo for **Memex**, a knowledge and documentation hub for engineering teams. One [Nx](https://nx.dev) workspace holds the React UI, three Spring Boot services and the Python AI service.
 
-**Documentation:** https://nandan-thakur.github.io/memex-platform/ (source in [`docs/`](docs/index.md): architecture, running it, every module, API, Docker, decisions). Coding agents: see [AGENTS.md](AGENTS.md).
+**Documentation:** https://nandan-thakur.github.io/memex-platform/ (source in [`docs/`](docs/index.md): architecture, running it, every module, API, Docker, decisions). Coding agents: see [AGENTS.md](AGENTS.md). The docs site is VitePress (`docs/`): `cd docs && npm install && npm run dev`; publish with `docs/deploy.sh` (builds and pushes the `gh-pages` branch, no GitHub Actions).
 
 ## Layout
 

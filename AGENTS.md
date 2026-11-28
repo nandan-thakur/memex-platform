@@ -21,7 +21,7 @@ services/admin-dashboard-service  :8084 analytics (Postgres schema "analytics", 
 services/user-management-service  :8085 stateless admin proxy
 services/memex-ai           :8090 FastAPI, embeddings, RAG, summaries (uv)
 docker/                     UI Dockerfile + nginx config
-docs/                       documentation site (GitHub Pages)
+docs/                       documentation site (VitePress, published from the gh-pages branch)
 PLAN.md                     pending work only
 ```
 
@@ -53,6 +53,7 @@ Prefer `nx affected -t test` while iterating.
 - **TypeScript:** strict mode, Vitest + Testing Library, no chart or UI libraries unless needed.
 - **Python:** managed with uv; keep the key-free `dev` AI provider working so tests need no network.
 - **Config:** every setting is an env var with a dev default. Never commit real keys or a `.env`; dev defaults (`dev-only-secret-change-me-...`, DB password `memex`) are for local use only.
+- **Docs site:** markdown in `docs/`, VitePress config in `docs/.vitepress`. Preview with `cd docs && npm install && npm run dev`. Publish with `docs/deploy.sh` (builds and force-pushes the `gh-pages` branch; never use GitHub Actions for this).
 - **Docs:** update `README.md`, the affected page in `docs/`, and `PLAN.md` (pending work only) when behaviour changes.
 - **Commits:** small, imperative subject lines. CI (`.github/workflows/ci.yml`) is manual only (`workflow_dispatch`); do not make it run automatically.
 
