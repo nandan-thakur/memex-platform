@@ -1,15 +1,133 @@
-# Real datastore for the whole stack. UI/services join in Phase 7.
+# One-command demo stack. Expects the three repos checked out side by side:
+#   memex-ui/  memex-api/  memex-ai/
+# then: docker compose -f memex-api/docker-compose.yml up --build
+#
+# Notes:
+# - Both Java services share one Postgres database (their table names do not
+#   overlap); split into two databases if you ever add Flyway.
+# - search-service uses its embedded Lucene index here. The optional
+#   OpenSearch service below is the documented production swap, not wired in yet.
+# - The first account to sign up through the UI becomes ADMIN.
+name: memex
+
 services:
-  db:
+  postgres:
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: memex
       POSTGRES_PASSWORD: memex
       POSTGRES_DB: memex
-    ports:
-      - "5432:5432"
     volumes:
-      - memex-pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memex"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  document-service:
+    build:
+      context: .
+      dockerfile: document-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/memex
+      MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
+      MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
+      MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  search-service:
+    build:
+      context: .
+      dockerfile: search-service/Dockerfile
+    environment:
+      MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
+      MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
+      MEMEX_DOCUMENT_SERVICE_URL: http://document-service:8081
+      MEMEX_INDEX_DIR: /app/data/lucene
+      MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
+    volumes:
+      - searchdata:/app/data
+    ports:
+      - "8082:8082"
+    depends_on:
+      - document-service
+
+  version-service:
+    build:
+      context: .
+      dockerfile: version-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/memex
+      MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
+      MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
+      MEMEX_DOCUMENT_SERVICE_URL: http://document-service:8081
+      MEMEX_CORS_ALLOWED_ORIGINS: http://localhost
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      document-service:
+        condition: service_started
+
+  memex-ai:
+    build:
+      context: ../memex-ai
+    environment:
+      MEMEX_JWT_SECRET: ${MEMEX_JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef0123456789abcdef}
+      MEMEX_INTERNAL_TOKEN: ${MEMEX_INTERNAL_TOKEN:-dev-internal-token-change-me}
+      MEMEX_DOCUMENT_SERVICE_URL: http://document-service:8081
+      MEMEX_SEARCH_SERVICE_URL: http://search-service:8082
+      MEMEX_VERSION_SERVICE_URL: http://version-service:8083
+      MEMEX_DB_PATH: /app/data/memex-ai.db
+      MEMEX_CORS_ORIGINS: http://localhost
+    volumes:
+      - aidata:/app/data
+    ports:
+      - "8090:8090"
+    depends_on:
+      - document-service
+      - search-service
+      - version-service
+
+  ui:
+    build:
+      context: ../memex-ui
+      args:
+        # The browser talks to these, so they are the host-published URLs.
+        VITE_MEMEX_API_URL: http://localhost:8081
+        VITE_MEMEX_SEARCH_URL: http://localhost:8082
+        VITE_MEMEX_VERSION_URL: http://localhost:8083
+        VITE_MEMEX_AI_URL: http://localhost:8090
+    ports:
+      - "80:80"
+    depends_on:
+      - document-service
+      - search-service
+      - version-service
+      - memex-ai
+
+  # Optional, future: production search backend. Start with
+  #   docker compose --profile opensearch up opensearch
+  opensearch:
+    profiles: ["opensearch"]
+    image: opensearchproject/opensearch:3
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD:-Memex-ChangeMe-1}
+      DISABLE_SECURITY_PLUGIN: "true" # demo stack only
+    volumes:
+      - osdata:/usr/share/opensearch/data
+    ports:
+      - "9200:9200"
 
 volumes:
-  memex-pgdata:
+  pgdata:
+  searchdata:
+  aidata:
+  osdata:
