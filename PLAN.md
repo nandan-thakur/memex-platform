@@ -1,0 +1,9 @@
+# Pending work
+
+- Phase 1: Auth + RBAC (login/signup pages, protected routes)
+- Phase 2: Document editor + catalogue
+- Phase 3: Version history UI with diff view
+- Phase 4: Search interface with highlighting/filters
+- Phase 5: AI features UI (semantic search, RAG Q&A with sources panel, summarization)
+- Phase 6: Test coverage push
+- Phase 7: Docker + GitHub Actions CI
