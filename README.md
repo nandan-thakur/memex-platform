@@ -2,6 +2,8 @@
 
 Monorepo for **Memex**, a knowledge and documentation hub for engineering teams. One [Nx](https://nx.dev) workspace holds the React UI, three Spring Boot services and the Python AI service. It was built from the former `memex-ui`, `memex-api` and `memex-ai` repos with their git history kept.
 
+Documentation: see the [`docs/`](docs/index.md) folder (index, architecture, modules, API, Docker, decisions).
+
 ## Layout
 
 ```
