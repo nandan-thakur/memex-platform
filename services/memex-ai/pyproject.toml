@@ -1,0 +1,30 @@
+[project]
+name = "memex-ai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Instinct Agent", email = "agent@instinct.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "langchain-core>=1.8.5",
+    "langgraph>=1.2.24",
+    "pydantic-settings>=2.16.3",
+    "httpx>=0.28.1",
+    "pyjwt>=2.10.1",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+memex-ai = "memex_ai:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

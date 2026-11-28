@@ -1,0 +1,1 @@
+"""Memex AI sidecar service."""
