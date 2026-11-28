@@ -1,0 +1,21 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
+    // Local dev engine: embedded Lucene (the same engine OpenSearch wraps).
+    // Prod swaps this behind the same interface for the OpenSearch cluster (Phase 7).
+    implementation 'org.apache.lucene:lucene-core:10.6.0'
+    implementation 'org.apache.lucene:lucene-analysis-common:10.6.0'
+    implementation 'org.apache.lucene:lucene-queryparser:10.6.0'
+    implementation 'org.apache.lucene:lucene-highlighter:10.6.0'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+}
