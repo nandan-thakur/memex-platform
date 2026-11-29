@@ -78,15 +78,25 @@ export function EditorPage() {
 
   useEffect(() => {
     if (!id || !editor) return;
+    // The editor instance can be replaced while the request is in flight (deep link,
+    // reload). A stale response must neither touch a destroyed editor nor flip the
+    // page to "not found"; only a failed fetch means the document is missing.
+    let cancelled = false;
     documentsApi.get(id)
       .then((d) => {
+        if (cancelled || editor.isDestroyed) return;
         setDoc(d);
         setTitle(d.title);
         titleRef.current = d.title;
         versionRef.current = d.version;
-        editor.commands.setContent(JSON.parse(d.contentJson));
+        try {
+          editor.commands.setContent(JSON.parse(d.contentJson), { emitUpdate: false });
+        } catch {
+          editor.commands.setContent(d.contentText || '', { emitUpdate: false });
+        }
       })
-      .catch(() => setNotFound(true));
+      .catch(() => { if (!cancelled) setNotFound(true); });
+    return () => { cancelled = true; };
   }, [id, editor]);
 
   useEffect(() => () => {
@@ -100,7 +110,7 @@ export function EditorPage() {
     setTitle(fresh.title);
     titleRef.current = fresh.title;
     versionRef.current = fresh.version;
-    editor.commands.setContent(JSON.parse(fresh.contentJson));
+    editor.commands.setContent(JSON.parse(fresh.contentJson), { emitUpdate: false });
     setSaveState('saved');
   }
 
